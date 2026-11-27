@@ -1,34 +1,55 @@
-# 📥 Universal Downloader
+**[Universal Downloader](https://apify.com/dz_omar/universal-downloader?fpr=smcx63)** downloads **any file from the web** — videos, images, PDFs, documents, archives and more — into Apify storage with **permanent download links**, **custom headers and cookies**, **proxy support**, **automatic retries** and **HLS-to-MP4 conversion** for Zoom recordings. Run it as a normal Actor or call it as an HTTP API.
 
-A powerful and reliable Apify Actor that downloads any type of file from the web with advanced proxy support, automatic retry mechanisms, and cloud storage integration. Perfect for downloading videos, documents, images, executables, and any other file format with enterprise-grade reliability.
+Perfect for **developers and automation builders**, **content archivists** and **data teams** who need files, not just links.
 
-## ⭐ Key Features
+## What does Universal Downloader do?
 
-**Universal File Support**: Download any file type including videos, PDFs, executables, images, documents, archives, and more with automatic MIME type detection.
+- **Any file type** — automatic MIME type detection for media, documents, archives, executables and web assets.
+- **Unique file names** — a 6-character URL hash (`hqdefault-a3f5c2.jpg`) prevents overwrites when many files share a name.
+- **HLS stream conversion** — Zoom `.m3u8` clips are converted to MP4 with FFmpeg, headers preserved, with a normal-download fallback.
+- **Custom requests** — method, headers (auth, user agent) and a custom file name per URL.
+- **Streaming downloads** — large files without memory limits.
+- **Smart retries** — multiple fallback strategies; one failed file never stops the batch.
+- **HTTP API mode** — a warm server for instant downloads from webhooks and apps.
 
-**Unique Filename Generation**: Smart hash-based naming prevents file overwrites when downloading multiple files with identical names (e.g., `hqdefault.jpg` from different YouTube videos becomes `hqdefault-a3f5c2.jpg`).
+### What does each result contain?
 
-**HLS Stream Conversion**: Automatically detects and converts Zoom HLS streams (.m3u8) to MP4 format using FFmpeg with header preservation.
+For every URL: the original URL, status, file name, content type, file size, download speed and duration, and a secure link to the stored file — or, on failure, the error details and retry information. A summary with success rate and timing covers the whole batch.
 
-**Advanced Proxy Integration**: Full Apify proxy support with residential and datacenter options, country targeting, and session management for bypassing geo-restrictions and rate limits.
+### Who uses Universal Downloader?
 
-**Memory Efficient Streaming**: Uses streaming technology to handle large files without memory constraints, making it suitable for downloading files of any size.
+- **Bulk image downloads** — thumbnails, avatars and screenshots without overwrites.
+- **Content archiving** — documents and media preserved in your own storage.
+- **Zoom recordings** — HLS clips converted to downloadable MP4.
+- **Document processing** — PDFs and spreadsheets fetched for automated pipelines.
+- **API integration** — a download endpoint for your apps and other Actors.
 
-**Dual Execution Modes**: Run as a standard Actor or deploy in standby mode as an HTTP API server for webhook integration and instant response times.
+### Why use Universal Downloader on Apify?
 
-**Smart Retry Logic**: Intelligent retry mechanisms with multiple fallback strategies ensure maximum download success rates even with unreliable sources.
+Running it on Apify gives you **API access**, **scheduling**, **monitoring**, **integrations** (Make, Zapier, n8n, webhooks), **key-value storage with signed URLs** and **proxies** without managing infrastructure.
 
-**Real-time Monitoring**: Live progress tracking, comprehensive statistics, and detailed error reporting for complete visibility into download operations.
+## How to download files with Universal Downloader
 
-## ⚙️ How It Works
+1. Open [Universal Downloader](https://apify.com/dz_omar/universal-downloader?fpr=smcx63) in Apify Console.
+2. Add the files to **URLItem** — each with a URL and, optionally, method, headers and a file name.
+3. Keep **Unique file names** on (default) when several files may share a name.
+4. Enable a **proxy** if a source rate-limits or is region-specific.
+5. Click **Start**, then download each file from its storage link, or fetch the results over the API.
 
-The Actor processes your input URLs and downloads each file using optimized strategies. It first attempts downloads through your configured proxy settings (if enabled), then falls back to direct connections if needed. Each file is streamed directly to Apify's Key-Value Store, providing you with secure, publicly accessible URLs for immediate use.
+## How much does it cost to download files?
 
-Files are processed sequentially to ensure optimal performance and memory usage. The Actor continues processing even if individual downloads fail, providing detailed results for each URL including success status, file information, and download statistics.
+You pay per file downloaded:
 
-## 🔧 Input Configuration
+| Event | FREE | BRONZE | SILVER | GOLD |
+|---|---|---|---|---|
+| File downloaded | $0.009 | $0.006 | $0.005 | $0.004 |
 
-### Basic Setup
+- **1,000 files** cost about **$9** on the FREE plan price and **$4** on GOLD.
+- Group many URLs into one run for the best efficiency.
+
+## Input and output examples
+
+### Input
 
 ```json
 {
@@ -38,371 +59,118 @@ Files are processed sequentially to ensure optimal performance and memory usage.
       "method": "GET",
       "headers": {},
       "fileName": "my-document.pdf"
-    }
+    },
+    { "url": "https://i.ytimg.com/vi/qDnkaAzi5gE/hqdefault.jpg" },
+    { "url": "https://i.ytimg.com/vi/8mQPABefJ5k/hqdefault.jpg" }
   ],
   "uniqueFileNames": true,
-  "proxyConfig": {
-    "useApifyProxy": false
-  }
+  "proxyConfig": { "useApifyProxy": false }
 }
 ```
 
-### Multiple Files with Same Name (Unique Naming)
+| Field | Default | What it does |
+|---|---|---|
+| `URLItem` | — (required) | Files to download: `url`, optional `method` (GET), `headers`, `fileName` |
+| `uniqueFileNames` | `true` | Append a deterministic 6-character URL hash to each name |
+| `proxyConfig` | no proxy | Apify proxy: groups (RESIDENTIAL / DATACENTER), country, session |
 
-```json
-{
-  "URLItem": [
-    {
-      "url": "https://i.ytimg.com/vi/qDnkaAzi5gE/hqdefault.jpg"
-    },
-    {
-      "url": "https://i.ytimg.com/vi/8mQPABefJ5k/hqdefault.jpg"
-    },
-    {
-      "url": "https://i.ytimg.com/vi/gHp7JHJYPn4/hqdefault.jpg"
-    }
-  ],
-  "uniqueFileNames": true,
-  "proxyConfig": {
-    "useApifyProxy": false
-  }
-}
-```
+The two thumbnails above are saved as `hqdefault-a3f5c2.jpg` and `hqdefault-7b92d1.jpg` instead of overwriting each other.
 
-**Output:**
-- `hqdefault-a3f5c2.jpg` ← from first URL
-- `hqdefault-7b92d1.jpg` ← from second URL
-- `hqdefault-e4c8f9.jpg` ← from third URL
-
-### HLS Stream Conversion (Zoom Clips)
+### Zoom HLS clip
 
 ```json
 {
   "URLItem": [
     {
       "url": "https://file-paa.zoom.us/file/.../hls/Clip.m3u8",
-      "headers": {
-        "Origin": "https://zoom.us"
-      }
+      "headers": { "Origin": "https://zoom.us" }
     }
-  ],
-  "uniqueFileNames": true,
-  "proxyConfig": {
-    "useApifyProxy": false
-  }
+  ]
 }
 ```
 
-### Advanced Configuration with Proxy
+### Call it as an API
 
-```json
-{
-  "URLItem": [
-    {
-      "url": "https://restricted-site.com/video.mp4",
-      "method": "GET",
-      "headers": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Authorization": "Bearer your-token"
-      },
-      "fileName": "restricted-video.mp4"
-    }
-  ],
-  "uniqueFileNames": true,
-  "proxyConfig": {
-    "useApifyProxy": true,
-    "apifyProxyGroups": ["RESIDENTIAL"],
-    "apifyProxyCountry": "US",
-    "apifyProxySession": "session123"
-  }
-}
-```
-
-### Input Parameters
-
-**URLItem** (required): Array of file download specifications
-- **url** (required): The URL to download
-- **method** (optional): HTTP method, defaults to GET
-- **headers** (optional): Custom HTTP headers for authentication or user agent spoofing
-- **fileName** (optional): Custom filename for the saved file
-
-**uniqueFileNames** (optional, default: `true`): Prevent filename conflicts by adding URL-based hash
-- When `true`: Files get unique names like `hqdefault-a3f5c2.jpg`
-- When `false`: Files with same name will overwrite each other (legacy behavior)
-- Hash is a 6-character MD5 digest derived from the full URL
-- Same URL always generates the same hash (deterministic)
-
-**proxyConfig** (optional): Proxy configuration settings
-- **useApifyProxy**: Enable Apify proxy service
-- **apifyProxyGroups**: Choose between RESIDENTIAL or DATACENTER proxies
-- **apifyProxyCountry**: Target specific countries using ISO codes (US, UK, DE, etc.)
-- **apifyProxySession**: Maintain consistent IP addresses across requests
-
-## 📤 Output Format
-
-The Actor provides detailed results for each download attempt:
-
-**Successful Downloads**: Includes file information, download statistics, secure storage URLs, and performance metrics.
-
-**Failed Downloads**: Contains error details, retry information, and debugging data to help identify and resolve issues.
-
-**Summary Statistics**: Overall success rates, total processing time, and batch performance metrics.
-
-Each result includes the original URL, final status, file size, download speed, duration, content type, and a secure download URL for accessing the file.
-
-## 🎯 Use Cases
-
-**Bulk Image Downloads**: Download multiple images with the same filename (thumbnails, avatars, screenshots) without overwrites.
-
-**Content Archiving**: Download and preserve web content, documents, and media files for long-term storage and offline access.
-
-**Zoom Recording Collection**: Automatically convert Zoom HLS clips to downloadable MP4 files.
-
-**Media Collection**: Bulk download videos, images, and audio files from various sources with proxy support for geo-restricted content.
-
-**Document Processing**: Download PDFs, spreadsheets, and other documents for automated processing workflows.
-
-**Software Distribution**: Download executables, installers, and software packages for deployment or analysis.
-
-**API Integration**: Use standby mode to create download APIs for your applications with webhook support.
-
-**Backup Operations**: Create automated backups of web-hosted files and resources.
-
-## 🚀 Standby Mode (HTTP API)
-
-Deploy the Actor in standby mode to create a persistent HTTP API server:
-
-**Instant Response**: No cold start delays - the server stays warm and ready to process requests immediately.
-
-**Webhook Integration**: Perfect for integrating with external systems, automation workflows, and third-party applications.
-
-**API Endpoints**: RESTful endpoints for health checking, download processing, and status monitoring.
-
-**Scalable Architecture**: Handle multiple concurrent requests with efficient resource management.
-
-## 🌐 Using Standby Mode
-
-The Actor can be deployed in standby mode to create a persistent HTTP API server that stays active and ready to process requests instantly.
-
-### Available API Endpoints
-
-**Health Check**
-- `GET /health` - Returns server status and uptime information
-- `GET /api/status` - Detailed server configuration and statistics
-
-**File Download**
-- `POST /api/download` - Process download requests with JSON payload
-
-**Landing Page**
-- `GET /` - Serves a static HTML page with general information about the API
-
-### API Request Format
-
-Send POST requests to `/api/download` with the same JSON structure as normal Actor input:
+The Actor can also run as a warm HTTP server. Send the same JSON as the run input to `/api/download`:
 
 ```bash
 curl -X POST "https://your-actor-id.apify.actor/api/download" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{
-    "URLItem": [
-      {
-        "url": "https://i.ytimg.com/vi/qDnkaAzi5gE/hqdefault.jpg"
-      },
-      {
-        "url": "https://i.ytimg.com/vi/8mQPABefJ5k/hqdefault.jpg"
-      }
-    ],
-    "uniqueFileNames": true,
-    "proxyConfig": {
-      "useApifyProxy": false
-    }
-  }'
+  -d '{"URLItem": [{"url": "https://i.ytimg.com/vi/qDnkaAzi5gE/hqdefault.jpg"}], "uniqueFileNames": true}'
 ```
 
-**Important**: Always use the `/api/download` endpoint for file download requests. Sending POST requests to the root path `/` will result in a "Cannot POST /" error.
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/download` | Process download requests (always use this path — POST `/` returns "Cannot POST /") |
+| `GET /health` | Server status and uptime |
+| `GET /api/status` | Server configuration and statistics |
+| `GET /` | Static overview page |
 
-### Authentication
+Authenticate with `?token=YOUR_TOKEN` or an `Authorization: Bearer YOUR_TOKEN` header. Responses match a normal run's results.
 
-All API endpoints require authentication using your Apify API token, which can be provided as:
-- URL parameter: `?token=YOUR_TOKEN`
-- Authorization header: `Authorization: Bearer YOUR_TOKEN`
+## Other Actors you might need
 
-### Response Format
+<!-- RECOMMENDED:START (generated by apify-actor-forge/tools/recommend.py; edits inside are overwritten) -->
 
-The API returns the same detailed JSON response as normal Actor execution, including download status, file information, and secure storage URLs.
+| Actor | What it adds |
+|---|---|
+| **[YouTube Transcript & Metadata Extractor](https://apify.com/dz_omar/youtube-transcript-metadata-extractor?fpr=smcx63)** | Timestamped transcripts, full metadata & comments from any video or Short, also as a live API |
+| **[Skool Scraper Pro](https://apify.com/dz_omar/skool-scraper-pro?fpr=smcx63)** | Skool communities by keyword: courses, lessons, posts, comments & video downloads |
+| **[TikTok Transcript & Video Scraper](https://apify.com/dz_omar/tiktok-video-downloader?fpr=smcx63)** | SRT, Stats & No Watermark |
+| **[Ultimate Screenshot](https://apify.com/dz_omar/ultimate-screenshot?fpr=smcx63)** | PNG, PDF, MP4 & GIF, 131 Devices |
+| **[Website Screenshot](https://apify.com/dz_omar/screenshot?fpr=smcx63)** | Full-page website screenshots with custom viewports and cookie authentication |
 
-### Integration Benefits
+<!-- RECOMMENDED:END -->
 
-**Webhook Integration**: Perfect for processing download requests from external systems and automation workflows.
+## Frequently asked questions
 
-**Real-time Processing**: No cold start delays - requests are processed immediately as the server stays warm.
+### When should I turn unique file names off?
 
-**Scalable API**: Handle multiple requests efficiently with proper resource management and error isolation.
+When you download a single file, set a custom `fileName` for every URL, intentionally want to overwrite, or need the exact original name.
 
-## 🌐 Proxy Benefits
+### Why are my files overwriting each other?
 
-**Bypass Restrictions**: Access geo-blocked content and overcome IP-based limitations using residential proxies.
+Make sure `uniqueFileNames` is `true` (the default).
 
-**Avoid Rate Limits**: Distribute requests across multiple IP addresses to prevent rate limiting and blocking.
+### How do I download protected files?
 
-**Enhanced Privacy**: Mask your real IP address and location when downloading sensitive or restricted content.
+Pass the required headers (e.g. `Authorization`, `User-Agent`) or cookies for resources your own account can access.
 
-**Improved Reliability**: Automatic proxy rotation and fallback mechanisms ensure consistent download success.
+### Can it handle very large files?
 
-## 🔐 Unique Filename Feature
+Yes — downloads are streamed, so file size isn't limited by memory; watch the run timeout for very large files.
 
-### How It Works
+### What happens when one download fails?
 
-The unique filename feature prevents file overwrites by appending a short hash to each filename:
+It's reported with error details and retry information, and the rest of the batch continues.
 
-1. **Hash Generation**: Creates a 6-character MD5 hash from the full URL
-2. **Deterministic**: Same URL always produces the same hash
-3. **Format**: `{originalName}-{hash}.{extension}`
-4. **Example**: `hqdefault.jpg` → `hqdefault-a3f5c2.jpg`
+### Is it legal to download files with this Actor?
 
-### Why Use It?
+Download only content you have the right to access and store, and respect copyright, licenses and each site's terms. You are responsible for how you use it. This is not legal advice.
 
-**Problem**: Downloading multiple files with the same name causes overwrites
-```
-❌ hqdefault.jpg (from URL 1)
-❌ hqdefault.jpg (from URL 2) ← overwrites the first one
-❌ hqdefault.jpg (from URL 3) ← overwrites again
-```
+### Can I use Universal Downloader in Make, Zapier, n8n or my own code?
 
-**Solution**: Each file gets a unique identifier
-```
-✅ hqdefault-a3f5c2.jpg (from URL 1)
-✅ hqdefault-7b92d1.jpg (from URL 2)
-✅ hqdefault-e4c8f9.jpg (from URL 3)
-```
+Yes — through Apify's integrations, the Apify API and client libraries, or the HTTP API mode.
 
-### When to Disable
+## Support
 
-Set `uniqueFileNames: false` if:
-- You're downloading a single file
-- You want to overwrite existing files intentionally
-- You're using custom `fileName` for each URL
-- You need the exact original filename
+- 🌐 **Website:** [flowextractapi.com](https://flowextractapi.com)
+- 📧 **Email:** [support@flowextractapi.com](mailto:support@flowextractapi.com)
+- 💬 **GitHub:** [FlowExtractAPI](https://github.com/FlowExtractAPI)
+- 💼 **LinkedIn:** [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
+- 🐦 **X (Twitter):** [@FlowExtractAPI](https://x.com/FlowExtractAPI)
+- 📱 **Facebook:** [flowextractapi](https://www.facebook.com/flowextractapi)
+- 🎵 **TikTok:** [@flowextractapi](https://www.tiktok.com/@flowextractapi)
 
-## 🎬 HLS Stream Conversion
+## Legal & compliance
 
-Automatically detects and converts Zoom HLS streams to MP4:
-
-**Detection**: Checks for `.m3u8` URLs with `Origin: https://zoom.us` header
-**Conversion**: Uses FFmpeg with header preservation
-**Fallback**: Falls back to normal download if conversion fails
-**Unique Names**: Also supports unique filename generation for converted videos
-
-## ⚡ Performance Optimization
-
-**Memory Efficient**: Streaming architecture handles files of any size without memory constraints or buffer limitations.
-
-**Sequential Processing**: Downloads are processed one at a time to optimize performance and prevent resource conflicts.
-
-**Smart Retry Logic**: Multiple fallback strategies with exponential backoff maximize success rates for unreliable sources.
-
-**Automatic Cleanup**: Proper resource management ensures optimal performance across long-running operations.
-
-## 🔒 Security Features
-
-**Input Validation**: Comprehensive validation of URLs and parameters to prevent malicious inputs.
-
-**Secure Storage**: All downloaded files are stored securely in Apify's Key-Value Store with signed URLs.
-
-**Error Isolation**: Individual download failures don't affect other operations in the batch.
-
-**Safe Filename Handling**: Automatic sanitization prevents directory traversal and filename injection attacks.
-
-**Collision Prevention**: URL-based hashing ensures no accidental filename conflicts.
-
-## 📁 File Type Support
-
-The Actor supports downloading any file type with automatic detection and appropriate handling:
-
-**Documents**: PDF, Word, Excel, PowerPoint, text files, and more
-**Media Files**: Videos, images, audio files in all common formats
-**Archives**: ZIP, RAR, 7Z, TAR, and compressed file formats
-**Executables**: Software installers, applications, and binary files
-**Web Assets**: HTML, CSS, JavaScript, JSON, and web resources
-**Specialized Formats**: Any file type with proper MIME type detection
-
-## 🚀 Getting Started
-
-1. **Configure Input**: Set up your URLs and any required headers or authentication
-2. **Enable Unique Names**: Keep `uniqueFileNames: true` to prevent overwrites (recommended)
-3. **Choose Proxy Settings**: Enable proxy support if needed for geo-restrictions or rate limiting
-4. **Run the Actor**: Execute normally or deploy in standby mode for API access
-5. **Access Results**: Download files from the provided secure URLs in the Key-Value Store
-
-## 💡 Best Practices
-
-**Use Unique Filenames**: Keep `uniqueFileNames: true` when downloading multiple files (default behavior).
-
-**Batch Processing**: Group multiple URLs in a single run for better efficiency and cost optimization.
-
-**Header Configuration**: Include appropriate User-Agent and authentication headers for better compatibility.
-
-**Proxy Selection**: Choose residential proxies for geo-restricted content, datacenter proxies for general use.
-
-**Error Handling**: Review failed downloads and adjust configurations based on error messages.
-
-**Resource Monitoring**: Monitor your Key-Value Store usage and clean up old files when no longer needed.
-
-## 🔧 Common Issues and Solutions
-
-**Files Overwriting Each Other**: Ensure `uniqueFileNames: true` is set in your input (it's the default).
-
-**Authentication Errors**: Ensure proper headers and tokens are included for protected resources.
-
-**Geo-blocking**: Enable proxy support with appropriate country targeting to bypass restrictions.
-
-**Large Files**: The streaming architecture handles large files efficiently, but monitor timeout settings.
-
-**Rate Limiting**: Use proxy rotation or reduce concurrent requests to avoid being blocked.
-
-**Format Issues**: The Actor handles any file type, but verify URLs return actual file content.
-
-## 📗 Integration Examples
-
-**Workflow Automation**: Integrate with Apify workflows for automated content processing pipelines.
-
-**External APIs**: Use standby mode to create download endpoints for your applications.
-
-**Scheduled Downloads**: Set up scheduled runs to periodically download updated content.
-
-**Webhook Processing**: Process download requests from external systems using the HTTP API.
-
-## 📚 Support and Documentation
-
-For detailed API documentation, troubleshooting guides, and integration examples, refer to the comprehensive documentation provided with the Actor.
-
-Currently, the root endpoint (`GET /`) displays a static HTML overview. Interactive testing tools may be integrated in a future update.
+- **Your rights only** — download content you are authorized to access and store.
+- **Rate limiting** — files are processed one at a time with back-off.
+- **Data protection** — files are stored only in your own Apify storage.
+- **Commercial use** — suitable for automation and archiving workflows.
+- Respect copyright, content licenses and each source's terms.
 
 ---
 
-### **This Actor is designed for reliability, efficiency, and ease of use, making it the perfect solution for any file downloading needs on the Apify platform.**
-
-## 🤝 Support & Resources
-
-- 🌐 **Website**: [flowextractapi.com](https://flowextractapi.com)
-- 📧 **Email**: [flowextractapi@outlook.com](mailto:flowextractapi@outlook.com)
-- 🙋 **Apify Profile**: [FlowExtract API](https://apify.com/dz_omar?fpr=smcx63)
-- 💬 **GitHub Issues**: [FlowExtractAPI](https://github.com/FlowExtractAPI)
-
-### Social Media
-
-- 💼 **LinkedIn**: [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
-- 🐦 **Twitter**: [@FlowExtractAPI](https://x.com/FlowExtractAPI)
-- 📱 **Facebook**: [flowextractapi](https://www.facebook.com/flowextractapi)
-
-
-### **⚖️ Legal & Compliance**
-
-This Actor is provided **as-is** for lawful and ethical file downloading purposes. Users are solely responsible for ensuring their activities comply with all applicable laws, copyright regulations, and the terms of service of any target websites.
-
-Downloading content without proper authorization may violate intellectual property rights or service agreements. Always respect `robots.txt` directives, content licenses, and website usage policies.
-
-By using this Actor, you agree to act responsibly, ethically, and in good faith only downloading content you have the right to access.
-
----
+*Universal Downloader — by FlowExtract API. Turn any website into structured data.*
